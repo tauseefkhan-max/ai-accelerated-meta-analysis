@@ -1,0 +1,13 @@
+# R
+.Rhistory
+.RData
+.Rproj.user/
+renv/library/
+renv/staging/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Local backups
+*.bundle*

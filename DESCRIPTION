@@ -1,0 +1,11 @@
+Type: project
+Title: AI Accelerated Meta-Analysis
+Version: 0.1.0
+Description: Cochrane-aligned, AI-accelerated systematic review and meta-analysis workflow in R.
+License: MIT
+Imports:
+    meta (>= 8.3.0),
+    metafor (>= 5.0.0),
+    ggplot2 (>= 4.0.0),
+    robvis (>= 0.3.0),
+    testthat (>= 3.3.0)

@@ -4,6 +4,16 @@
 .Rproj.user/
 renv/library/
 renv/staging/
+renv/local/
+renv/cellar/
+renv/lock/
+renv/python/
+renv/sandbox/
+
+# Generated binary figures & RDS (recreated by Rscript run_all.R)
+example/output/*.png
+example/output/*.pdf
+example/output/*.rds
 
 # System
 .DS_Store

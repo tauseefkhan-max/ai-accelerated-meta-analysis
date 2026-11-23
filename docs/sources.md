@@ -55,6 +55,6 @@ Every methodological rule in this repository cites one or more primary sources b
 
 | Source | Citation / Version | Role in This Workflow |
 |---|---|---|
-| R `meta` package | v8.3-0 (CRAN; pinned in `renv.lock`) | Primary pooling (`REML`), HKSJ (`adhoc.hakn.ci = "ci"`), prediction intervals (`method.predict = "HK"` / `"V"`), forest & funnel plots |
-| R `metafor` & `robvis` | `metafor` v5.0-1; `robvis` (CRAN; pinned in `renv.lock`) | Independent verification checks; standard RoB 2 / ROBINS-I traffic-light and summary plots |
+| R `meta` package | v9.0-0 (CRAN; pinned in `renv.lock`) | Primary pooling (`REML`), HKSJ (`adhoc.hakn.ci = "ci"`), prediction intervals (`method.predict = "HK"` / `"V"`), forest & funnel plots |
+| R `metafor` & `robvis` | `metafor` v5.2-1; `robvis` v0.3.1 (CRAN; pinned in `renv.lock`) | Independent verification checks; standard RoB 2 / ROBINS-I traffic-light and summary plots |
 | Key statistical references | Jackson et al. (*Stat Med* 2017; Hybrid method 2); Veroniki et al. (*Res Synth Methods* 2019); Harbord et al. (*Stat Med* 2006); Peters et al. (*JAMA* 2006); Sterne et al. (*BMJ* 2011); Zwetsloot et al. (*J Clin Epidemiol* 2017) | Underpin `adhoc.hakn.ci = "ci"`, $t_{k-1}$ prediction intervals, and effect-measure-specific asymmetry test rules |

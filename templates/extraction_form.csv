@@ -1,0 +1,1 @@
+study_id,study_label,arm_id,design,value_type,reported_type,subgroup_setting,rob2_overall,n_e,mean_e,sd_e,se_e,ci_low_e,ci_high_e,n_c,mean_c,sd_c,se_c,ci_low_c,ci_high_c,md_reported,p_value_reported,sd_diff_crossover,r_within_protocol,data_imputed,source_page_table,verbatim_quote,extractor_1_model,extractor_2_model,arbiter_status,human_verified_by,data_status

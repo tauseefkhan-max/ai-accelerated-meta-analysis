@@ -22,9 +22,9 @@ run_all <- function(input_dir = file.path("example", "input"),
                     sm = "MD",
                     outcome_label = NULL,
                     label_left = NULL,
-                    label_right = "Favours Control",
-                    subgroup_col = "subgroup_setting",
-                    subgroup_label = "Clinical Setting",
+                    label_right = NULL,
+                    subgroup_col = NULL,
+                    subgroup_label = NULL,
                     protocol_r_within = NA_real_) {
   if (is.null(generate_example)) {
     default_in <- normalizePath(file.path("example", "input"), mustWork = FALSE)
@@ -82,9 +82,9 @@ if (sys.nframe() == 0L) {
     sm = if (!is.null(cli$sm)) cli$sm else "MD",
     outcome_label = cli$outcome,
     label_left = cli$label_left,
-    label_right = if (!is.null(cli$label_right)) cli$label_right else "Favours Control",
-    subgroup_col = if (!is.null(cli$subgroup_col)) cli$subgroup_col else "subgroup_setting",
-    subgroup_label = if (!is.null(cli$subgroup_label)) cli$subgroup_label else "Clinical Setting",
+    label_right = cli$label_right,
+    subgroup_col = cli$subgroup_col,
+    subgroup_label = cli$subgroup_label,
     protocol_r_within = if (!is.null(cli$r_within)) as.numeric(cli$r_within) else NA_real_
   )
 }

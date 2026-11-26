@@ -1,6 +1,6 @@
 # Authoritative Sources and Versions
 
-Every methodological rule in this repository cites one or more primary sources below. Dates in the **Checked** column reflect live verification of the source page (America/Toronto). Re-check annually because Handbook chapters, RAISE, and PRISMA-AI guidance update on rolling schedules.
+Every methodological rule in this repository cites one or more primary sources below. Dates in the **Checked** column reflect live verification of the source page (ISO `YYYY-MM-DD`). Re-check annually because Handbook chapters, RAISE, and PRISMA-AI guidance update on rolling schedules.
 
 ## 1. Cochrane Handbook, MECIR, and Registration
 
@@ -17,7 +17,7 @@ Every methodological rule in this repository cites one or more primary sources b
 | Handbook Ch. 15 (Interpreting results) | **Nov 2026 (v6.5.1)** | 15.6.4, Table 15.6.b | https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-15 | 2026-11-20 |
 | Handbook Ch. 23 (Trial variants) | **Nov 2026 (v6.5.1)** | 23.1.4–23.1.6, 23.2.3–23.2.7, 23.3.4 | https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-23 | 2026-11-21 |
 | Handbook Ch. 24–25 (NRSI & ROBINS-I) | Oct 2019 | 24.2.2, 24.5.2, 24.7.1.2, 25.1 | https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-24 | 2026-11-20 |
-| MECIR Manual | Aug 2023 | Conduct standards C24–C75 | https://www.cochrane.org/authors/handbooks-and-manuals/mecir-manual | 2026-11-20 |
+| MECIR Manual | Aug 2023 | Conduct standards C1–C75 | https://www.cochrane.org/authors/handbooks-and-manuals/mecir-manual | 2026-11-20 |
 | PROSPERO Eligibility & Registration Guidance | Live 2026 (policy since Oct 2019) | Prospective registration before data extraction | https://www.crd.york.ac.uk/PROSPERO/help/eligibility | 2026-11-21 |
 
 ## 2. Reporting, Risk of Bias, and GRADE
@@ -27,6 +27,8 @@ Every methodological rule in this repository cites one or more primary sources b
 | PRISMA 2020 & Abstracts | Page MJ et al., *BMJ* 2021;372:n71 | Main SR checklist & 12-item abstract checklist | https://www.prisma-statement.org/ | 2026-11-20 |
 | PRISMA-S | Rethlefsen ML et al., *Syst Rev* 2021;10:39 | 16-item search reporting extension | https://www.prisma-statement.org/prisma-search | 2026-11-20 |
 | PRISMA-P | Moher D et al., *Syst Rev* 2015;4:1 | Protocol reporting (update in development) | https://www.prisma-statement.org/protocols | 2026-11-20 |
+| PRESS Checklist | McGowan J et al., *J Clin Epidemiol* 2016;75:40–46 | Peer review of electronic search strategies (Handbook 4.4.8) | https://doi.org/10.1016/j.jclinepi.2016.01.021 | 2026-11-21 |
+| ROB-ME Tool | Page MJ et al., *BMJ* 2023;383:e076754 | Risk of bias due to missing evidence (Handbook 13.3) | https://doi.org/10.1136/bmj-2023-076754 | 2026-11-21 |
 | RoB 2 | Parallel: 22 Aug 2019; cluster/crossover rev. 18 Mar 2021 | Domain-based RCT risk of bias | https://www.riskofbias.info/welcome/rob-2-0-tool | 2026-11-20 |
 | ROBINS-I & ROBINS-E | ROBINS-I 2016 (V2 draft Nov 2025); ROBINS-E 24 Mar 2024 | NRSI / observational bias tools | https://www.riskofbias.info/welcome/robins-i-v2 | 2026-11-20 |
 | GRADE Book | v1.0, updated Sep 2024 | Replaces 2013 GRADE Handbook | https://book.gradepro.org/about | 2026-11-20 |
@@ -56,6 +58,8 @@ Every methodological rule in this repository cites one or more primary sources b
 | Dual-LLM Data Extraction | Vivekanantha P et al., *Knee Surg Sports Traumatol Arthrosc* 2026;34(8):3011–3029 | Parallel GPT + Gemini extraction: both correct 82%, ≥1 correct 95.1% | https://doi.org/10.1002/ksa.70412 | 2026-11-21 |
 | Dual-LLM + Human-AI RoB Collaboration | Li Y et al., *BMC Med Res Methodol* 2026 (20 Jan 2026) | Reasoning support & disagreement-trigger modes outperform standalone LLMs on RoB | https://doi.org/10.1186/s12874-025-02763-3 | 2026-11-21 |
 | Collaborative Dual-LLM + Third-LLM Arbiter Screening | Parmar M et al., *medRxiv* preprint (17 Feb 2026; not yet peer-reviewed) | 2 LLMs + informed 3rd LLM arbiter across 11,300 citations: 99.9% exclusion precision, 98.6% recall | https://doi.org/10.64898/2026.02.07.26345640 | 2026-11-21 |
+| Single-Human Screening Error Benchmark | Gartlehner G et al., *J Clin Epidemiol* 2020;121:20–28 | Empirical benchmark: single-human screening misses ~13% of relevant studies | https://doi.org/10.1016/j.jclinepi.2020.01.005 | 2026-11-26 |
+| Community AI Reporting Frameworks | Holst C et al. (PRISMA-trAIce, 2025, community proposal); ELEVATE-GenAI & TRIPOD-LLM (cited in Fleurence et al. ISPOR 2026) | Interim proportional GenAI reporting checklists pending formal PRISMA 2020 GenAI update | https://doi.org/10.1016/j.jval.2026.08.007 | 2026-11-24 |
 
 ## 4. Statistical Software and Method References
 

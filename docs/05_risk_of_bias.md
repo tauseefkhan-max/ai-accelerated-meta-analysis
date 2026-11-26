@@ -16,7 +16,7 @@ Risk-of-bias judgements shape sensitivity analyses and GRADE certainty ratings. 
 ## 2. What the AI May Do (Intentional Deviation Explained)
 
 - **Intentional deviation from MECIR C53 (2 + 1 evidence-extraction & reasoning-support workflow; human owns judgements):**
-  1. **Human calibration:** Two humans (or senior methodologist) independently score **≥5 included trials** with RoB 2 to calibrate domain rules (e.g., threshold for missing data in D3, blinding impact on objective vs. subjective outcomes in D4).
+  1. **Human calibration:** Two humans (or senior methodologist) independently score **≥5 included trials** with RoB 2 to calibrate domain reasoning (e.g., evaluating missing-data mechanism and bias impact in D3, blinding impact on objective vs. subjective outcomes in D4).
   2. **2 + 1 drafting & triage:** Two distinct LLM families extract verbatim quotes for every RoB 2 signalling question and propose candidate answers (`Y / PY / PN / N / NI`) with reasoning. A third distinct LLM arbitrates discrepancies and checks that every quote exists verbatim in the PDF/protocol.
   3. **Human sign-off (Li 2026):** Standalone LLMs do not match human RoB reliability; therefore a human reviewer inspects the extracted quotes, resolves every disagreement, verifies D5 against the trial registry/protocol, and **assigns/approves every domain and overall RoB 2 rating**.
 - **Plotting (`robvis`, no custom script needed):** Once `rob2_ratings.csv` is human-signed, render traffic-light and summary plots directly with CRAN package `robvis`:
@@ -37,7 +37,7 @@ Role: Methodologist drafting a Cochrane RoB 2 (22 Aug 2019; or crossover/cluster
 Inputs: (1) Trial PDF text; (2) Trial protocol / registry entry (if available); (3) Target outcome and effect of interest (assignment vs. adhering).
 
 Rules:
-1. Answer each RoB 2 signalling question (D1–D5) using ONLY: Y, PY, PN, N, or NI (No Information).
+1. Answer each RoB 2 signalling question using the official variant worksheet (parallel D1–D5; crossover adds Domain S for period/carryover; cluster adds Domain 1b for identification/recruitment) with ONLY: Y, PY, PN, N, NI (No Information), or NA (Not Applicable per conditional routing).
 2. For EVERY signalling question, supply a verbatim quote + page number from the PDF/protocol, OR write "NO INFORMATION IN SOURCE" (never assume allocation concealment or blinding if not stated).
 3. Apply the official RoB 2 signalling algorithm to propose domain judgements (Low / Some concerns / High) as CANDIDATE proposals for human review.
 4. For D5, compare reported outcome/timepoint/analysis against the registry/protocol; if no protocol/registry is provided, mark D5.1 as NI and explain.
@@ -63,7 +63,7 @@ Output: Discrepancy & quote-audit table + human sign-off checklist.
 
 ## 4. Human Gate (Mandatory Before Stage 06)
 
-1. **Quote audit:** Verify every quote underpinning a `Low` or `High` rating against the PDF; reject any assumption not explicitly printed (e.g., "randomised" alone does not establish allocation concealment in D1.2).
+1. **Quote audit:** Verify every quote underpinning **every** domain rating (`Low`, `Some concerns`, or `High`) against the PDF; reject any assumption not explicitly printed (e.g., "randomised" alone does not establish allocation concealment in D1.2).
 2. **Protocol/registry check (D5):** Confirm D5 was checked against ClinicalTrials.gov / WHO ICTRP / published protocol where available.
 3. **Final ownership:** Human reviewer enters final domain and overall ratings in `rob2_ratings.csv` (using `templates/rob2_ratings.csv`) and syncs `rob2_overall` (`Low`, `Some concerns`, `High`) into `extraction_trials.csv` **before** running `R/02_effect_sizes.R` (which carries `rob2_overall` into `effect_sizes.csv` for Stage 07 sensitivity analysis).
 4. **Log metrics:** Record calibration agreement, model discrepancy rate, and human override rate in `templates/ai_use_and_decisions_log.md`.
@@ -72,5 +72,5 @@ Output: Discrepancy & quote-audit table + human sign-off checklist.
 
 ## 5. Output Needed for Stage 06 and Stage 07
 
-- Human-approved `rob2_ratings.csv` (columns `Study, D1, D2, D3, D4, D5, Overall`) + archived signalling-question evidence table for manuscript supplement.
+- Human-approved `rob2_ratings.csv` (parallel-group columns `Study, D1, D2, D3, D4, D5, Overall`; add `DS` or `D1b` column if assessing crossover/cluster variants) + archived signalling-question evidence table for manuscript supplement.
 - Verified `rob2_overall` column in `extraction_trials.csv` ready for Stage 07 sensitivity analysis and Stage 08 GRADE Domain 1.

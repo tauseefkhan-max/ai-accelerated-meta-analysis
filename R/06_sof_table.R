@@ -17,6 +17,9 @@ run_06_sof_table <- function(input_dir = file.path("example", "input"),
   es_df <- utils::read.csv(file.path(output_dir, "effect_sizes.csv"), stringsAsFactors = FALSE)
 
   primary_row <- meta_df[1L, , drop = FALSE]
+  if ("effect_measure" %in% names(es_df)) {
+    primary_row$effect_measure <- unique(es_df$effect_measure)[1L]
+  }
   # Crossover participants contribute once to total unique participants
   total_n <- sum(ifelse(tolower(es_df$design) == "crossover", es_df$n_e, es_df$n_e + es_df$n_c))
 
@@ -25,10 +28,11 @@ run_06_sof_table <- function(input_dir = file.path("example", "input"),
 
   is_syn <- is_synthetic_df(es_df) || is_synthetic_df(grade_df)
   heading <- if (is_syn) "# Summary of Findings (SYNTHETIC Example)" else "# Summary of Findings"
+  thresh_col_hdr <- if (grepl("^Null", sof_df$mid_threshold[1L])) "Prespecified Threshold" else "Prespecified MID"
   md_lines <- c(
     heading,
     "",
-    "| Outcome | Participants (Studies) | Pooled Effect (95% CI) | 95% Prediction Interval | Prespecified MID | Certainty (GRADE) | Plain-Language Statement (Handbook Table 15.6.b) |",
+    sprintf("| Outcome | Participants (Studies) | Pooled Effect (95%% CI) | 95%% Prediction Interval | %s | Certainty (GRADE) | Plain-Language Statement (Handbook Table 15.6.b) |", thresh_col_hdr),
     "|---|---|---|---|---|---|---|",
     sprintf(
       "| %s | %s | %s | %s | %s | **%s** | %s |",

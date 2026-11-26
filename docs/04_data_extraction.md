@@ -33,7 +33,7 @@ Input: [Attach full PDF / text of one included trial] + [Target outcome name, un
 
 Strict rules:
 1. Extract values EXACTLY as printed in the paper (do NOT convert SE to SD, do NOT convert units, do NOT combine arms, do NOT compute mean differences unless printed).
-2. Set `reported_type` using ONLY the exact tokens accepted by `R/02_effect_sizes.R`: `"mean_sd"`, `"mean_se"`, `"mean_ci95"`, `"md_p"`, `"md_ci95"`, `"crossover_sddiff"` (or `"median_iqr"` / `"ancova"` / `"AMBIGUOUS_SD_OR_SE"` to flag for human handling). Never guess whether "+/-" means SD or SE — quote the table footnote verbatim.
+2. Set `reported_type` using ONLY the exact tokens accepted by `R/02_effect_sizes.R`: `"mean_sd"`, `"mean_se"`, `"mean_ci95"`, `"md_p"`, `"md_ci95"`, `"ancova"`, `"generic_iv"`, `"crossover_sddiff"` (or `"median_iqr"` / `"AMBIGUOUS_SD_OR_SE"` to flag for human handling). Never guess whether "+/-" means SD or SE — quote the table footnote verbatim.
 3. For every numerical field, provide source_page_table (e.g., "Table 2, p.4") and a verbatim quote of the source row/sentence.
 4. If a field is absent from the paper, write "NOT REPORTED". Never estimate or infer.
 5. Flag if the trial is multi-arm, crossover, or cluster-randomised.
@@ -68,5 +68,5 @@ Output: | Study | Field | Model 1 | Model 2 | PDF Verbatim Quote & Page | Status
 
 ## 5. Output Needed for Stage 05 and Stage 06
 
-- Human-verified `extraction_trials.csv` (matching `templates/extraction_form.csv`) with allowed values: `design` in `parallel | multi_arm | crossover | cluster`; `value_type` in `change | final`; `reported_type` in `mean_sd | mean_se | mean_ci95 | md_p | md_ci95 | crossover_sddiff` (note: ANCOVA estimates and Handbook 6.5.2.5 median/IQR conversions are logged manually before `R/02_effect_sizes.R`); `rob2_overall` in `Low | Some concerns | High`; complete `source_page_table` locators and `data_imputed` flags.
+- Human-verified `extraction_trials.csv` (matching `templates/extraction_form.csv`) with strict allowed values: `design` in `parallel | multi_arm | crossover | cluster`; `value_type` in `change | final | ancova`; `reported_type` in `mean_sd | mean_se | mean_ci95 | md_p | md_ci95 | ancova | generic_iv | crossover_sddiff` (`ancova`/`generic_iv` take `md_reported` + `se_md` directly for MD; Handbook 6.5.2.5 median/IQR conversions are prepared externally and logged); `rob2_overall` in `Low | Some concerns | High`; `data_imputed` in `TRUE | FALSE`; complete `source_page_table` and `human_verified_by` entries.
 - Companion trial protocols / ClinicalTrials.gov records linked by `study_id` for Stage 05 (RoB 2 Domain 5 selective reporting).

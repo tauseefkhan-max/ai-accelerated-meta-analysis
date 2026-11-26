@@ -13,25 +13,29 @@ if (!exists("fit_meta_primary", mode = "function")) {
 }
 
 run_03_meta_analysis <- function(output_dir = file.path("example", "output"),
-                                 sm = "MD",
+                                 sm = NULL,
                                  outcome_label = NULL,
                                  label_left = NULL,
-                                 label_right = "Favours Control") {
+                                 label_right = NULL) {
   es_path <- file.path(output_dir, "effect_sizes.csv")
   if (!file.exists(es_path)) stop("Run R/02_effect_sizes.R first; missing: ", es_path)
   es_df <- utils::read.csv(es_path, stringsAsFactors = FALSE)
+
+  m_primary <- fit_meta_primary(es_df, sm = sm, method.predict = "HK")
+  sm_use <- m_primary$sm
+  summary_df <- run_sensitivity_suite(es_df, m_primary, sm = sm_use)
 
   is_syn <- is_synthetic_df(es_df)
   if (is.null(outcome_label)) {
     outcome_label <- if (is_syn) "Continuous Biomarker Y (units)" else "Outcome"
   }
   if (is.null(label_left)) {
-    label_left <- if (is_syn) "Favours Intervention X" else "Favours Intervention"
+    label_left <- if (is_syn) "Favours Intervention X" else "Lower in Intervention"
   }
-  xlab_txt <- paste0(sm, " — ", outcome_label, if (is_syn) " (SYNTHETIC)" else "")
-
-  m_primary <- fit_meta_primary(es_df, sm = sm, method.predict = "HK")
-  summary_df <- run_sensitivity_suite(es_df, m_primary, sm = sm)
+  if (is.null(label_right)) {
+    label_right <- if (is_syn) "Favours Control" else "Higher in Intervention"
+  }
+  xlab_txt <- paste0(sm_use, " — ", outcome_label, if (is_syn) " (SYNTHETIC)" else "")
 
   utils::write.csv(summary_df, file.path(output_dir, "meta_summary.csv"), row.names = FALSE)
   saveRDS(m_primary, file.path(output_dir, "meta_primary.rds"))
@@ -58,7 +62,7 @@ run_03_meta_analysis <- function(output_dir = file.path("example", "output"),
       print.I2 = TRUE,
       print.pval.Q = TRUE,
       leftcols = c("studlab", "value_type", "rob2_overall", "effect", "ci"),
-      leftlabs = c("Study", "Measure", "RoB 2", sm, "95% CI"),
+      leftlabs = c("Study", "Measure", "RoB 2", sm_use, "95% CI"),
       rightcols = c("w.random"),
       rightlabs = c("Weight"),
       label.left = label_left,
@@ -82,10 +86,10 @@ if (sys.nframe() == 0L) {
   cli <- parse_cli_args()
   res <- run_03_meta_analysis(
     output_dir = if (!is.null(cli$output_dir)) cli$output_dir else file.path("example", "output"),
-    sm = if (!is.null(cli$sm)) cli$sm else "MD",
+    sm = cli$sm,
     outcome_label = cli$outcome,
     label_left = cli$label_left,
-    label_right = if (!is.null(cli$label_right)) cli$label_right else "Favours Control"
+    label_right = cli$label_right
   )
   p <- res$summary[1L, ]
   message(sprintf(

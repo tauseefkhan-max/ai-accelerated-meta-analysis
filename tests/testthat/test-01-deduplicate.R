@@ -51,5 +51,43 @@ test_that("Stage 01 removes exact duplicates only and flags near-duplicates with
   # Screening sheet carries PRISMA R/05 handoff columns directly
   scr <- utils::read.csv(file.path(tmp_out, "records_for_screening.csv"), stringsAsFactors = FALSE)
   expect_true(all(c("record_id", "abstract", "study_id", "title_abstract_decision",
-                    "full_text_retrieved", "full_text_decision", "exclusion_reason") %in% names(scr)))
+                    "full_text_retrieved", "full_text_decision", "in_meta_analysis",
+                    "exclusion_reason") %in% names(scr)))
+
+  # Deduplication edge guards: never merge blank keys, never merge distinct DOIs through a DOI-free bridge,
+  # and flag d == 0 identical titles with differing author formatting
+  edge_df <- data.frame(
+    record_id = c("B1", "B2", "BR1", "BR2", "BR3", "AU1", "AU2"),
+    source = rep("db", 7),
+    source_type = rep("database", 7),
+    title = c("", "", "Shared Title Trial", "Shared Title Trial", "Shared Title Trial",
+              "Identical Title Different Author Format", "Identical Title Different Author Format"),
+    first_author = c("", "", "Lee, K", "Lee, K", "Lee, K", "Smith, John", "Smith J"),
+    year = c(NA_integer_, NA_integer_, 2024L, 2024L, 2024L, 2025L, 2025L),
+    doi = c("", "", "", "10.1000/x1", "10.1000/x2", "", ""),
+    stringsAsFactors = FALSE
+  )
+  de <- deduplicate_records(edge_df)
+  expect_true(all(c("B1", "B2") %in% de$unique_records$record_id))
+  expect_true(all(c("BR1", "BR3") %in% de$unique_records$record_id))
+  expect_true("BR2" %in% de$exact_duplicates$record_id)
+  expect_true(any(de$possible_duplicates$record_id_1 == "AU1" & de$possible_duplicates$record_id_2 == "AU2" &
+                    de$possible_duplicates$edit_distance == 0L))
+
+  # UTF-8 BOM + wrapped multiline abstract continuation
+  bom_ris <- tempfile(fileext = ".ris")
+  writeLines(c(
+    "\ufeffTY  - JOUR",
+    "AN  - AN999",
+    "TI  - Wrapped Title Line One",
+    "Line Two Continuation",
+    "AB  - Abstract line one",
+    "and continuation line two.",
+    "ER  - "
+  ), bom_ris)
+  pb <- parse_ris_file(bom_ris, source_name = "bom_src")
+  expect_equal(nrow(pb), 1L)
+  expect_equal(pb$record_id, "AN999")
+  expect_match(pb$title, "Line Two Continuation")
+  expect_match(pb$abstract, "continuation line two")
 })

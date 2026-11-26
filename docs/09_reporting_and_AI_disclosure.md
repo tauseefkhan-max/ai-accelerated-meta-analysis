@@ -60,4 +60,4 @@ Task: Verify every flagged mismatch against the actual CSVs and manuscript text.
 ## 5. Final Deliverables
 
 - Submission-ready manuscript + completed PRISMA 2020 / Abstracts / PRISMA-S checklists + full AI-use disclosure statement.
-- Reproducible analysis archive (`R/`, `renv.lock`, inputs, `prisma_flow`, `forest_plot`, `funnel_plot`, `rob2_traffic_light`, `sof_table.md`, and `ai_use_and_decisions_log.md`).
+- Reproducible analysis archive (`R/`, `renv.lock`, inputs, `prisma_flow`, `forest_plot`, `funnel_plot`, `sof_table.md`, `ai_use_and_decisions_log.md`, plus `rob2_traffic_light` generated via the Stage 05 `robvis` snippet).

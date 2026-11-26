@@ -6,9 +6,32 @@ test_that("Stage 05 reconciles PRISMA counts & study IDs, and stops on planted m
   run_02_effect_sizes(tmp_in, tmp_out)
 
   cnt <- run_05_prisma_flow(tmp_in, tmp_out)
-  expect_equal(cnt$count[cnt$stage == "Studies included in review and meta-analysis"], 12L)
+  expect_equal(cnt$count[cnt$stage == "Studies included in review"], 12L)
+  expect_equal(cnt$count[cnt$stage == "Studies included in meta-analysis"], 12L)
+  expect_equal(cnt$count[cnt$stage == "Duplicate records removed before screening"], 5L)
   expect_true(file.exists(file.path(tmp_out, "prisma_flow.png")))
   expect_true(file.exists(file.path(tmp_out, "prisma_flow.pdf")))
+
+  # Multiple reports of 1 study + MECIR C8 included-not-pooled trial reconcile cleanly
+  raw_df <- utils::read.csv(file.path(tmp_out, "all_records_raw.csv"), stringsAsFactors = FALSE)
+  uniq_df <- utils::read.csv(file.path(tmp_out, "records_for_screening.csv"), stringsAsFactors = FALSE)
+  dups_df <- utils::read.csv(file.path(tmp_out, "exact_duplicates_removed.csv"), stringsAsFactors = FALSE)
+  scr_df <- utils::read.csv(file.path(tmp_in, "screening_decisions.csv"), stringsAsFactors = FALSE)
+  es_df <- utils::read.csv(file.path(tmp_out, "effect_sizes.csv"), stringsAsFactors = FALSE)
+  # Make REG01 a companion report of SYN01, and REG02 an eligible study included in review but not pooled
+  scr2 <- scr_df
+  scr2$full_text_decision[scr2$record_id == "REG01"] <- "include"
+  scr2$study_id[scr2$record_id == "REG01"] <- "SYN01"
+  scr2$in_meta_analysis[scr2$record_id == "REG01"] <- TRUE
+  scr2$exclusion_reason[scr2$record_id == "REG01"] <- NA_character_
+  scr2$full_text_decision[scr2$record_id == "REG02"] <- "include"
+  scr2$study_id[scr2$record_id == "REG02"] <- "SYN13_QUAL"
+  scr2$in_meta_analysis[scr2$record_id == "REG02"] <- FALSE
+  scr2$exclusion_reason[scr2$record_id == "REG02"] <- NA_character_
+  cnt2 <- reconcile_prisma_counts(raw_df, uniq_df, dups_df, scr2, es_df)
+  expect_equal(cnt2$count[cnt2$stage == "Studies included in review"], 13L)
+  expect_equal(cnt2$count[cnt2$stage == "Reports of included studies"], 14L)
+  expect_equal(cnt2$count[cnt2$stage == "Studies included in meta-analysis"], 12L)
 
   # Planted fault 1: missing study (drop SYN12 from effect_sizes.csv) -> MUST STOP
   es_path <- file.path(tmp_out, "effect_sizes.csv")

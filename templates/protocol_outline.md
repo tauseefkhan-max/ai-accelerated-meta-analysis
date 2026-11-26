@@ -25,7 +25,7 @@
 
 ## 4. Selection, Extraction, and Risk of Bias (2 + 1 AI-Accelerated Plan)
 - **Deduplication:** Deterministic exact dedup in `R/01_deduplicate.R`; near-duplicates adjudicated by a human.
-- **Screening (deviation from Handbook 4.6.6.2 / MECIR C39 declared):** Human calibration on [10–20%, min 50–100] records with stop criterion [e.g., ≥95% sensitivity]; 2 distinct LLMs screen blindly; 3rd distinct LLM arbitrates discrepancies; human audits [5–10%] of unanimous T/A exclusions and verifies **100%** of full-text exclusions and arbitrated PDFs.
+- **Screening (deviation from Handbook 4.6.6.2 / MECIR C39 declared):** Human calibration on [10–20%, min 50–100 records + ≥20–30 human-confirmed positives, enriched with seed trials if needed] with stop criterion [e.g., ≥95% sensitivity with exact 95% CI; held-out validation after any prompt edit]; 2 distinct LLMs screen blindly; 3rd distinct LLM arbitrates discrepancies with human adjudication of any proposed exclusion; human audits [5–10%] of unanimous T/A exclusions and verifies **100%** of full-text exclusions and arbitrated PDFs (never excluding solely for unreported outcomes per MECIR C8).
 - **Data extraction (deviation from MECIR C46 declared):** 2 distinct LLMs extract verbatim values + page locators; 3rd LLM builds discrepancy log; human verifies **100%** of numerical outcome inputs against PDFs. No LLM calculations.
 - **Risk of bias (deviation from MECIR C53 declared):** RoB 2 (22 Aug 2019; cluster/crossover variants). Human calibration on [≥5] trials; 2 LLMs extract quotes/candidate signalling answers; 3rd LLM verifies quotes & flags disagreements; human assigns/approves all domain and overall judgements.
 
@@ -34,6 +34,6 @@
 - **Missing SDs & within-person $r$:** Compute $r$ from included trials reporting all three SDs; else prespecify $r =$ [value + rationale] with sensitivity range [e.g., low/high]; never impute if majority of trials lack SDs (6.5.2.7–6.5.2.8).
 - **Primary model:** Random effects, **REML** $\tau^2$, **HKSJ** 95% CI with `adhoc.hakn.ci = "ci"`, 95% prediction interval at $k \ge 5$ (`method.predict = "HK"`, `adhoc.hakn.pi = "se"`).
 - **Prespecified sensitivity analyses:** Wald CI; DL $\tau^2$; common effect if $k \in \{2, 3\}$; exclude High RoB 2 trials; exclude imputed data.
-- **Prespecified subgroups (max 3–4):** [List variable, categories, and biological/clinical rationale]; formal test for subgroup differences (10.11.3.1).
+- **Prespecified subgroups (small prespecified set, e.g., 2–4; workflow suggestion):** [List variable, categories, and biological/clinical rationale]; formal test for subgroup differences (10.11.3.1).
 - **Small-study effects & missing evidence:** ROB-ME at any $k$; contour-enhanced funnel plot at $k \ge 10$; Egger test for MD only (plot-only for SMD/RR; 13.3.4.4).
 - **GRADE & MIDs:** Core GRADE (2025) alongside Handbook Ch. 14; prespecified MID for each outcome: [Outcome = X units, source citation]. Plain-language statements per Table 15.6.b.

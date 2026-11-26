@@ -40,6 +40,6 @@ if (sys.nframe() == 0L) {
     input_dir = if (!is.null(cli$input_dir)) cli$input_dir else file.path("example", "input"),
     output_dir = if (!is.null(cli$output_dir)) cli$output_dir else file.path("example", "output")
   )
-  n_inc <- cnt$count[cnt$stage == "Studies included in review and meta-analysis"]
-  message(sprintf("R/05 (Workflow Stage 09) done: PRISMA counts and study IDs reconciled cleanly (%d included studies).", n_inc))
+  n_inc <- cnt$count[cnt$stage == "Studies included in meta-analysis"]
+  message(sprintf("R/05 (Workflow Stage 09) done: PRISMA counts and study IDs reconciled cleanly (%d studies in meta-analysis).", n_inc))
 }

@@ -22,22 +22,24 @@ Rscript tests/testthat.R
 ```
 
 `run_all.R` runs the complete **SYNTHETIC** example (12 fictional RCTs of Intervention X vs. Control on Continuous Biomarker Y, 1,006 unique participants; not real clinical data) and writes reproducible CSV, Markdown, PNG, and PDF outputs to `example/output/`:
-- **PRISMA 2020 reconciliation:** 26 records identified (24 databases, 2 registers) → 4 exact duplicates removed → 22 screened (1 near-duplicate flagged for human review) → 6 excluded at title/abstract → 16 sought (1 not retrieved) → 15 assessed at full text → 3 excluded → **12 included RCTs** (`SYN01`–`SYN12`).
+- **PRISMA 2020 reconciliation:** 26 records identified (24 databases, 2 registers) → 5 duplicates removed (4 exact automated + 1 human-confirmed near-duplicate) → 21 screened → 5 excluded at title/abstract → 16 sought (1 not retrieved) → 15 assessed at full text → 3 excluded → **12 included RCTs** (`SYN01`–`SYN12`; 12 reports, 12 pooled).
 - **Primary meta-analysis (REML + Hartung-Knapp with `adhoc.hakn.ci = "ci"`):** MD **−2.47** (95% CI **−3.21 to −1.72**), $\tau^2 =$ **0.641** (Q-profile 95% CI **0.022 to 3.583**), $I^2 =$ **51.4%**, $Q =$ **22.64** (df = 11, $P =$ **0.020**), 95% prediction interval **−4.38 to −0.56**.
-- **Sensitivity suite:** REML + Wald CI **−2.47 (−3.11 to −1.83)**; DL + Wald CI **−2.47 (−3.11 to −1.83)**; excluding High RoB 2 ($k = 10$) **−2.76 (−3.41 to −2.11)**; excluding imputed data ($k = 11$) **−2.47 (−3.29 to −1.64)**.
+- **Sensitivity suite:** REML + Wald CI **−2.47 (−3.11 to −1.83)**; DL + Wald CI **−2.47 (−3.11 to −1.83)**; excluding High RoB 2 ($k = 10$) **−2.76 (−3.41 to −2.10)**; excluding imputed data ($k = 11$, crossover correlation imputed) **−2.40 (−3.23 to −1.57)**.
 - **Subgroup & small-study checks:** Outpatient ($k = 6$, MD **−2.55**) vs. Inpatient ($k = 6$, MD **−2.31**), test for subgroup differences $P =$ **0.745**; contour-enhanced funnel plot and Egger's test for MD ($k = 12$, $P =$ **0.165**).
 - **Summary of Findings (`example/output/sof_table.md`):** **Moderate** certainty (rated down 1 for imprecision against the illustrative prespecified MID of **−2.00** units; Handbook Table 15.6.b statement).
 
 ### Running on Your Own Review (Real Data)
 
-Place your `.ris` exports and filled CSVs (from `templates/`) in a separate folder (e.g., `my_review/input/`) — never inside `example/input/`, which default `Rscript run_all.R` regenerates — and pass explicit paths:
+Place your `.ris` exports and filled CSVs (from `templates/`) in a separate folder (e.g., `my_review/input/`) — never inside `example/input/`, which default `Rscript run_all.R` regenerates — and pass explicit paths and axis labels matching your outcome's direction of benefit (subgroups are opt-in via `--subgroup-col`):
 
 ```bash
 Rscript run_all.R --input-dir=my_review/input --output-dir=my_review/output \
-  --outcome="Outcome Name (units)" --sm=MD --label-left="Favours Intervention"
+  --outcome="Outcome Name (units)" --sm=MD \
+  --label-left="Favours Intervention" --label-right="Favours Control" \
+  --subgroup-col=prespecified_subgroup --subgroup-label="Subgroup Label"
 ```
 
-Every modular script (`R/01_deduplicate.R`–`R/06_sof_table.R`) accepts the same `--input-dir` / `--output-dir` flags and automatically omits `(SYNTHETIC)` plot/table labels when `data_status != "SYNTHETIC"`.
+Every modular script (`R/01_deduplicate.R`–`R/06_sof_table.R`) accepts the same flags, defaults to neutral `"Lower in Intervention"` / `"Higher in Intervention"` axis labels when omitted on real reviews, and automatically omits `(SYNTHETIC)` banners when `data_status != "SYNTHETIC"`.
 
 ## Workflow Stages
 
@@ -72,6 +74,6 @@ Every modular script (`R/01_deduplicate.R`–`R/06_sof_table.R`) accepts the sam
 
 ## Licence and Citation
 
-- **Code** (`R/`, `example/`, `tests/`, `run_all.R`): **MIT License**.
-- **Text, documentation, prompts, and templates** (`README.md`, `docs/`, `templates/`): **CC BY 4.0**. See [`LICENSE`](LICENSE).
+- **Code** (`R/`, `example/make_example_data.R`, `tests/`, `run_all.R`): **MIT License**.
+- **Text, documentation, prompts, templates, metadata, and synthetic outputs** (`README.md`, `AGENTS.md`, `CITATION.cff`, `docs/`, `templates/`, `example/input/`, `example/output/`): **CC BY 4.0**. See [`LICENSE`](LICENSE).
 - Citation metadata: [`CITATION.cff`](CITATION.cff).

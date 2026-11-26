@@ -18,7 +18,7 @@ Keep one running file per review. Archive this log alongside prompts and R outpu
 
 | Stage | Calibration Set (n) | Stop Criterion | Observed Recall / Accuracy | Model 1–2 Disagreement (%) | Arbiter Escalations (n) | Human Audit Scope & Override Rate | Pass / Action |
 |---|---|---|---|---|---|---|---|
-| Stage 03: T/A screening | [n = ... (10–20%)] | [Recall ≥ 95%] | [%] | [%] | [n] | [5–10% random audit of excludes; % overridden] | [Pass / Refine] |
+| Stage 03: T/A screening | [n = ... records; k = ... positives] | [Recall ≥ 95% (+ 95% CI); held-out check] | [n/N (% ; 95% CI)] | [%] | [n] | [5–10% audit of unanimous excludes + 100% arbiter excludes] | [Pass / Refine] |
 | Stage 03: Full-text screening | [n = ...] | [0 missed includes] | [%] | [%] | [n] | [100% excludes & arbitrated + 10–20% includes] | [Pass / Refine] |
 | Stage 04: Data extraction | [n = ... trials] | [100% human check of numeric inputs] | [% fields] | [%] | [n] | [100% numeric cells checked; n corrections] | [Pass] |
 | Stage 05: RoB 2 | [n ≥ 5 trials] | [Human owns all ratings] | [% domain match] | [%] | [n] | [100% quotes & ratings reviewed; % changed] | [Pass] |
@@ -44,4 +44,4 @@ Outputs from this multi-model workflow are justified for use in our synthesis be
 - **Methodological soundness and intentional deviations from Cochrane baseline:** [State explicitly where the 2 + 1 workflow goes beyond current Cochrane/MECIR guidance (e.g., Handbook 4.6.6.2, MECIR C39/C46/C53), citing calibration performance and empirical multi-LLM evidence (Hilkenmeier 2026; Vivekanantha 2026; Li 2026).]
 - **In-review calibration and validation:** [Report observed calibration recall/precision, inter-model disagreement rate, and human override rate from Section 2 above.]
 
-**Limitations and interests:** Known limitations include potential shared training biases across commercial LLMs, non-determinism across API snapshots, and automation bias during human verification; we mitigated these via independent model families, verbatim quote/page anchoring, and blinded calibration. The authors declare [no / describe] financial or non-financial conflicts of interest in the AI tools used, and remain solely accountable for all review methods, data, and conclusions."
+**Limitations and interests:** Known limitations include potential shared training biases across commercial LLMs, non-determinism across API snapshots, and automation bias during human verification; [describe actual mitigations performed, e.g., independent model families, verbatim quote/page anchoring, held-out calibration]. The authors declare [no / describe] financial or non-financial conflicts of interest in the AI tools used, and remain solely accountable for all review methods, data, and conclusions."

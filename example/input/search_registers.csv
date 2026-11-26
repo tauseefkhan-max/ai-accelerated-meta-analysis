@@ -1,3 +1,3 @@
 "record_id","source","source_type","title","first_author","year","journal","doi","note"
 "REG01","ClinicalTrials.gov","register","SYNTHETIC Registered Non-Randomised Open-Label Study of Intervention X","Tate, T",2023,"ClinicalTrials.gov","","SYNTHETIC RECORD"
-"REG02","WHO_ICTRP","register","SYNTHETIC Registered Trial of Intervention X Without Biomarker Y Endpoint","Upton, U",2024,"WHO ICTRP","","SYNTHETIC RECORD"
+"REG02","WHO_ICTRP","register","SYNTHETIC Registered Trial of Intervention X With Uncontrolled Co-Intervention","Upton, U",2024,"WHO ICTRP","","SYNTHETIC RECORD"

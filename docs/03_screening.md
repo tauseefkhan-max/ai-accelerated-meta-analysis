@@ -15,12 +15,12 @@ This stage merges raw search exports, removes exact duplicates deterministically
 
 ## 2. What the AI May Do (Intentional Deviation Explained)
 
-- **Deduplication (`R/01_deduplicate.R`, deterministic — no LLM):** Removes exact DOI and exact normalized title+year+author matches (never merging distinct DOIs). Flags near-duplicates (`possible_duplicates_to_check.csv`) for a human to decide; never auto-drops them.
+- **Deduplication (`R/01_deduplicate.R`, deterministic — no LLM):** Removes exact DOI and complete exact normalized title+year+author matches (never merging distinct DOIs or empty titles). Flags near-duplicates (`possible_duplicates_to_check.csv`; default configurable edit-distance heuristic `near_dist_threshold = 5`) for a human to decide; never auto-drops them. Mark human-confirmed near-duplicates as `title_abstract_decision = "duplicate"` in `screening_decisions.csv`.
 - **Title/abstract screening — Intentional deviation from Handbook 4.6.6.2:**
-  1. **Human calibration first:** Two humans (or one senior reviewer + verification) independently screen a random **10–20% calibration subset** (minimum 50–100 records) to establish a gold-standard benchmark.
-  2. **2 + 1 assessment:** Two distinct LLM families screen every record blindly in isolated sessions using Prompt 3A. Concordant **includes** advance to full text. Discordant records go to a third distinct LLM arbiter (Prompt 3B) and/or human adjudication.
-  3. **Stop criterion (Hilkenmeier 2026; RAISE 3):** Unanimous AI **exclusions** are accepted *only* if calibration achieves **≥95% recall (sensitivity)** against the human benchmark (or **≥98%** for small corpora). Otherwise refine prompts or screen manually.
-- **Full-text screening — Intentional deviation from MECIR C39:** Two distinct LLMs evaluate retrieved PDFs with verbatim quotes; Model 3 arbitrates discrepancies. **A human reviewer verifies 100% of excluded and arbitrated PDFs** plus a 10–20% audit of unanimous includes, and owns every PRISMA exclusion reason.
+  1. **Human calibration first:** Two humans (or one senior reviewer + verification) independently screen a random **10–20% calibration subset** (minimum 50–100 records **and** a prespecified minimum eligible denominator, e.g., ≥20–30 human-confirmed positives, enriched with known seed trials if prevalence is low) to establish a gold-standard benchmark.
+  2. **2 + 1 assessment:** Two distinct LLM families screen every record blindly in isolated sessions using Prompt 3A. Concordant **includes** advance to full text. Discordant records go to a third distinct LLM arbiter (Prompt 3B), with **human adjudication for any proposed exclusion or unresolved record**.
+  3. **Stop criterion (Hilkenmeier 2026; RAISE 3):** Unanimous AI **exclusions** are accepted *only* if calibration achieves **≥95% recall (sensitivity)** (report numerator/denominator and exact 95% CI). If prompts are revised after failure, validate on a **held-out** subset before scaling up; otherwise screen manually.
+- **Full-text screening — Intentional deviation from MECIR C39:** Two distinct LLMs evaluate retrieved PDFs with verbatim quotes; Model 3 arbitrates discrepancies. **A human reviewer verifies 100% of excluded and arbitrated PDFs** plus a 10–20% audit of unanimous includes. Per **MECIR C8 / Handbook 3.2.4.1**, never exclude an otherwise eligible trial solely because it did not report the target outcome — include it with `in_meta_analysis = FALSE` so it enters ROB-ME.
 
 ---
 
@@ -34,12 +34,12 @@ Eligibility criteria: [Paste exact PICO inclusion/exclusion criteria]
 Record [record_id]: [Paste title + abstract, OR full-text PDF text]
 
 Rules:
-- Judge ONLY from the provided text. Never assume unreported study features (e.g., randomisation or comparator) from outside knowledge.
+- Judge ONLY from the provided text. Never assume unreported study features (e.g., randomisation or comparator) from outside knowledge, and never exclude a study solely because an outcome is unreported (MECIR C8).
 - When uncertain or information is absent in an abstract, set `"decision": "include"` and `"uncertainty_flag": true` (benefit of the doubt for full-text review).
 - Every decision MUST cite a verbatim quote from the record (or state "NOT REPORTED IN RECORD").
 
 Return JSON only:
-{"record_id": "...", "decision": "include" | "exclude", "criterion_code": "P|I|C|O|D|none",
+{"record_id": "...", "decision": "include" | "exclude", "criterion_code": "P|I|C|D|none",
  "verbatim_quote": "...", "rationale": "<=30 words", "uncertainty_flag": true|false}
 ```
 
@@ -71,5 +71,5 @@ Return JSON: {"record_id": "...", "arbiter_decision": "include"|"exclude"|"ESCAL
 
 ## 5. Output Needed for Stage 04
 
-- `records_for_screening.csv` (from `R/01_deduplicate.R`, which already carries both the 2 + 1 audit columns and the PRISMA decision columns): copy it to `<input_dir>/screening_decisions.csv` (or start from `templates/screening_decisions.csv`) and complete `title_abstract_decision` (`include`/`exclude`), `full_text_retrieved` (`TRUE`/`FALSE`), `full_text_decision` (`include`/`exclude`), `exclusion_reason`, and unique `study_id` for every included trial.
+- `records_for_screening.csv` (from `R/01_deduplicate.R`, carrying 2 + 1 audit columns and PRISMA decision columns): copy to `<input_dir>/screening_decisions.csv` (or start from `templates/screening_decisions.csv`) and complete `title_abstract_decision` (`include`/`exclude`/`duplicate`), `full_text_retrieved` (`TRUE`/`FALSE`), `full_text_decision` (`include`/`exclude`), `in_meta_analysis` (`TRUE`/`FALSE`), `exclusion_reason`, and unique `study_id` (shared across multiple reports of the same trial).
 - PDFs of all included trials (and any companion protocol/registry records) ready for extraction.

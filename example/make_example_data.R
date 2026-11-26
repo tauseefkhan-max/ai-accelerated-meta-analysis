@@ -83,7 +83,7 @@ make_example_data <- function(input_dir = file.path("example", "input")) {
     source_type = c("register", "register"),
     title = c(
       "SYNTHETIC Registered Non-Randomised Open-Label Study of Intervention X",
-      "SYNTHETIC Registered Trial of Intervention X Without Biomarker Y Endpoint"
+      "SYNTHETIC Registered Trial of Intervention X With Uncontrolled Co-Intervention"
     ),
     first_author = c("Tate, T", "Upton, U"),
     year = c(2023L, 2024L),
@@ -114,7 +114,7 @@ make_example_data <- function(input_dir = file.path("example", "input")) {
       "exclude", "exclude", "exclude", # EMB03 cohort, EMB04 single-arm, EMB05 paediatric protocol
       "include",                    # EMB06 sought but not retrieved
       "include",                    # CEN03 excluded at full text (wrong comparator)
-      "exclude",                    # CEN04 human confirmed near-duplicate of MED05
+      "duplicate",                  # CEN04 human-confirmed near-duplicate of MED05
       "include", "include"          # REG01, REG02 excluded at full text
     ),
     full_text_retrieved = c(
@@ -133,15 +133,19 @@ make_example_data <- function(input_dir = file.path("example", "input")) {
       NA_character_,
       "exclude", "exclude"
     ),
+    in_meta_analysis = c(
+      rep(TRUE, 12),
+      rep(NA, 10)
+    ),
     exclusion_reason = c(
       rep(NA_character_, 12),
       "Preclinical animal study", "Narrative review",
       "Observational cohort", "Single-arm study", "Paediatric protocol only",
       "Full text unavailable (conference abstract)",
       "Wrong comparator",
-      "Confirmed duplicate during screening",
+      "Confirmed near-duplicate of MED05",
       "Not randomised",
-      "Target outcome not reported"
+      "Wrong intervention (co-intervention not controlled)"
     ),
     data_status = "SYNTHETIC",
     stringsAsFactors = FALSE
@@ -215,9 +219,9 @@ make_example_data <- function(input_dir = file.path("example", "input")) {
     ci_high_c = c(rep(NA, 8), 17.9, rep(NA, 4)),
     md_reported = c(rep(NA, 9), -2.4, NA, NA, -3.0),
     p_value_reported = c(rep(NA, 9), 0.008, NA, NA, NA),
-    sd_diff_crossover = c(rep(NA, 12), 3.6),
-    r_within_protocol = rep(NA_real_, 13),
-    data_imputed = c(rep(FALSE, 9), TRUE, FALSE, FALSE, FALSE),
+    sd_diff_crossover = rep(NA_real_, 13),
+    r_within_protocol = c(rep(NA_real_, 12), 0.56),
+    data_imputed = c(rep(FALSE, 12), TRUE),
     source_page_table = paste0("SYNTHETIC Table 2, p.", c(4, 5, 3, 6, 4, 5, 3, 4, 5, 4, 6, 6, 5)),
     data_status = "SYNTHETIC",
     stringsAsFactors = FALSE
@@ -246,6 +250,7 @@ make_example_data <- function(input_dir = file.path("example", "input")) {
     outcome = "Continuous Biomarker Y (units; lower is better)",
     effect_measure = "MD",
     direction_benefit = "decrease",
+    threshold_type = "MID",
     mid_threshold = -2.0,
     mid_source = "SYNTHETIC protocol threshold (illustrative only)",
     risk_of_bias = 0L,

@@ -44,4 +44,21 @@ test_that("Stage 06 builds SoF table with Table 15.6.b wording and end-to-end pi
   # Verify inputs were NOT overwritten back to SYNTHETIC
   tr_after <- utils::read.csv(file.path(tmp_real_in, "extraction_trials.csv"), stringsAsFactors = FALSE)
   expect_true(all(tr_after$data_status == "REAL"))
+
+  # Symmetric MID harm wording, null threshold, and GRADE domain range checks
+  harm_msg <- informative_statement("High", estimate = 5.0, mid_threshold = -2.0, direction_benefit = "decrease")
+  expect_match(harm_msg, "increases this outcome \\(important harm\\)")
+  ben_inc <- informative_statement("Moderate", estimate = 3.0, mid_threshold = 2.0, direction_benefit = "increase")
+  expect_match(ben_inc, "probably increases this outcome \\(important benefit\\)")
+  null_msg <- informative_statement("High", estimate = -0.5, mid_threshold = 0, direction_benefit = "decrease", threshold_type = "null")
+  expect_equal(null_msg, "The intervention reduces this outcome.")
+
+  bad_grade <- utils::read.csv(file.path(tmp_real_in, "grade_ratings.csv"), stringsAsFactors = FALSE)
+  bad_grade$imprecision <- 1L # positive number must fail instead of silently upgrading
+  expect_error(build_sof_table(bad_grade, m1[1L, , drop = FALSE], 1006L), "must be an integer in")
+  # -3 imprecision (GRADE Guidance 34) must be accepted
+  ok_g3 <- utils::read.csv(file.path(tmp_real_in, "grade_ratings.csv"), stringsAsFactors = FALSE)
+  ok_g3$imprecision <- -3L
+  sof_vl <- build_sof_table(ok_g3, m1[1L, , drop = FALSE], 1006L)
+  expect_equal(sof_vl$certainty_grade, "Very low")
 })

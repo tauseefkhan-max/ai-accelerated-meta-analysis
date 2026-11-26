@@ -104,4 +104,58 @@ test_that("Implied-SD screen flags swapped SE without mutating values; SMD block
   trials_cl <- trials
   trials_cl$design[1L] <- "cluster"
   expect_error(prepare_effect_sizes(trials_cl, effect_measure = "MD"), "23\\.1")
+
+  # Multi-arm converts per-arm mean_se BEFORE combine_arms(), rejects duplicate arm_id, keeps provenance
+  ma_se <- data.frame(
+    study_id = c("MA1", "MA1"), study_label = c("Multi 2025", "Multi 2025"),
+    arm_id = c("low", "high"), design = c("multi_arm", "multi_arm"),
+    value_type = c("change", "change"), reported_type = c("mean_se", "mean_se"),
+    rob2_overall = c("Low", "Low"), n_e = c(25, 25), mean_e = c(-2.0, -4.0),
+    sd_e = c(NA_real_, NA_real_), se_e = c(0.6, 0.8), ci_low_e = c(NA_real_, NA_real_),
+    ci_high_e = c(NA_real_, NA_real_), n_c = c(25, 25), mean_c = c(-0.5, -0.5),
+    sd_c = c(NA_real_, NA_real_), se_c = c(0.7, 0.7), ci_low_c = c(NA_real_, NA_real_),
+    ci_high_c = c(NA_real_, NA_real_), md_reported = c(NA_real_, NA_real_),
+    p_value_reported = c(NA_real_, NA_real_), sd_diff_crossover = c(NA_real_, NA_real_),
+    r_within_protocol = c(NA_real_, NA_real_), data_imputed = c(FALSE, TRUE),
+    source_page_table = c("Table 2 p.4", "Table 3 p.5"),
+    custom_subgroup = c("HighDose", "HighDose"), data_status = c("SYNTHETIC", "SYNTHETIC"),
+    stringsAsFactors = FALSE
+  )
+  es_ma <- prepare_effect_sizes(ma_se, effect_measure = "MD")
+  exp_comb <- combine_two_groups(25, -2.0, 0.6 * sqrt(25), 25, -4.0, 0.8 * sqrt(25))
+  expect_equal(es_ma$sd_e, exp_comb$sd, tolerance = 1e-12)
+  expect_true(es_ma$data_imputed)
+  expect_match(es_ma$conversion_applied, "sd_from_se_6\\.5\\.2\\.2\\+combined_2_arms")
+  expect_equal(es_ma$custom_subgroup, "HighDose")
+
+  ma_dup_arm <- ma_se
+  ma_dup_arm$arm_id <- c("low", "low")
+  expect_error(prepare_effect_sizes(ma_dup_arm, effect_measure = "MD"), "distinct non-empty arm_id")
+
+  # Exact lgamma Hedges' g matches metafor::escalc(measure = "SMD") + supports md_p
+  smd_trials <- trials[trials$value_type == "change" & trials$design == "parallel", , drop = FALSE]
+  es_smd <- prepare_effect_sizes(smd_trials, effect_measure = "SMD")
+  mf_row1 <- metafor::escalc(measure = "SMD", m1i = smd_trials$mean_e[1L], sd1i = smd_trials$sd_e[1L],
+                             n1i = smd_trials$n_e[1L], m2i = smd_trials$mean_c[1L],
+                             sd2i = smd_trials$sd_c[1L], n2i = smd_trials$n_c[1L])
+  expect_equal(es_smd$effect[1L], as.numeric(mf_row1$yi), tolerance = 1e-12)
+  expect_equal(es_smd$se[1L], sqrt(as.numeric(mf_row1$vi)), tolerance = 1e-12)
+  expect_true(all(is.finite(es_smd$effect))) # includes md_p row SYN10!
+  expect_true(all(es_smd$sd_screen_flag == "not_applicable_smd_mixed_scales"))
+
+  # ANCOVA / generic_iv direct contrast + SE route
+  anc_row <- trials[1L, , drop = FALSE]
+  anc_row$study_id <- "ANC01"; anc_row$value_type <- "ancova"; anc_row$reported_type <- "ancova"
+  anc_row$mean_e <- NA_real_; anc_row$sd_e <- NA_real_; anc_row$mean_c <- NA_real_; anc_row$sd_c <- NA_real_
+  anc_row$md_reported <- -2.25; anc_row$se_md <- 0.45
+  es_anc <- prepare_effect_sizes(anc_row, effect_measure = "MD")
+  expect_equal(es_anc$effect, -2.25, tolerance = 1e-12)
+  expect_equal(es_anc$se, 0.45, tolerance = 1e-12)
+  expect_equal(es_anc$conversion_applied, "generic_iv_ancova")
+
+  # Strict enum validation rejects typos (e.g., "cross-over", "yes" for data_imputed)
+  bad_des <- trials; bad_des$design[1L] <- "cross-over"
+  expect_error(prepare_effect_sizes(bad_des, effect_measure = "MD"), "Unsupported design")
+  bad_imp <- trials; bad_imp$data_imputed <- as.character(bad_imp$data_imputed); bad_imp$data_imputed[1L] <- "yes"
+  expect_error(prepare_effect_sizes(bad_imp, effect_measure = "MD"), "invalid logical")
 })

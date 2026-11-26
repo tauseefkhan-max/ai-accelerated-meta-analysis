@@ -1,2 +1,2 @@
 "k","effect_measure","funnel_plotted","asymmetry_test_run","test_name","statistic","p_value","note"
-12,"MD",TRUE,TRUE,"Egger",1.49709110087384,0.165250228386928,"Contour-enhanced funnel plot and Egger regression test performed (MD, k >= 10; Handbook 13.3.4.4). Interpret with ROB-ME."
+12,"MD",TRUE,TRUE,"Egger",1.49754591813078,0.16513388097312,"Contour-enhanced funnel plot and Egger regression test performed (MD, k >= 10; Handbook 13.3.4.4). Verify precision spread and interpret with ROB-ME."

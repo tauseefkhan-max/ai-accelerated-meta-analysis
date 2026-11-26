@@ -29,6 +29,16 @@ run_01_deduplicate <- function(input_dir = file.path("example", "input"),
     all_records <- rbind(all_records[, common_cols], reg_df[, common_cols])
   }
 
+  # Ensure record_id is globally unique across exports (prefix with source if collisions exist)
+  if (any(duplicated(all_records$record_id))) {
+    dup_ids <- unique(all_records$record_id[duplicated(all_records$record_id)])
+    hit <- all_records$record_id %in% dup_ids
+    all_records$record_id[hit] <- paste0(all_records$source[hit], "_", all_records$record_id[hit])
+    if (any(duplicated(all_records$record_id))) {
+      all_records$record_id <- make.unique(all_records$record_id, sep = "_")
+    }
+  }
+
   dedup <- deduplicate_records(all_records, near_dist_threshold = near_dist_threshold)
 
   # Prepare screening sheet with 2 + 1 audit columns AND direct PRISMA R/05 handoff columns
@@ -41,6 +51,7 @@ run_01_deduplicate <- function(input_dir = file.path("example", "input"),
   screen_sheet$title_abstract_decision <- ""
   screen_sheet$full_text_retrieved <- ""
   screen_sheet$full_text_decision <- ""
+  screen_sheet$in_meta_analysis <- ""
   screen_sheet$exclusion_reason <- ""
 
   utils::write.csv(all_records, file.path(output_dir, "all_records_raw.csv"), row.names = FALSE)

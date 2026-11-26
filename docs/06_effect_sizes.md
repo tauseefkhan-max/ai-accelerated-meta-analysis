@@ -16,7 +16,7 @@ All statistical conversions happen in deterministic R (`R/02_effect_sizes.R`), n
 
 ## 2. What the AI May Do
 
-- **Aligned with Cochrane (zero LLM calculation):** AI never computes SDs, SEs, combined-arm variance, or paired crossover SEs. `R/02_effect_sizes.R` executes every formula and runs an **implied-SD screen** (`implied_sd_flags.csv`) that flags suspiciously low or high SDs (possible SE/SD swap or unit error) without ever mutating data.
+- **Aligned with Cochrane (zero LLM calculation):** AI never computes SDs, SEs, combined-arm variance, or paired crossover SEs. `R/02_effect_sizes.R` executes every formula (including direct `ancova`/`generic_iv` `md_reported` + `se_md` for MD, per-arm conversion before multi-arm combination, and exact `lgamma` Hedges' *g*) and runs a configurable exploratory **implied-SD QA screen** (`implied_sd_flags.csv`; default heuristic `low_ratio = 0.5`, `high_ratio = 2.5`—not a Cochrane rule—stratified by `value_type` for MD, skipped for cross-scale SMD, and isolating paired-only crossovers) without ever mutating data.
 - **2 + 1 pre-pooling audit (optional):** Two independent LLMs audit `extraction_trials.csv` alongside `effect_sizes.csv` and `implied_sd_flags.csv` to spot unflagged design errors (e.g., crossover coded as parallel, wrong sign, baseline vs. completer $N$ mismatch, mixed change/final in SMD); Model 3 reconciles flags for human verification.
 
 ---
@@ -57,4 +57,4 @@ Task: Verify every cited study_id and number appears verbatim in the CSVs. Rejec
 
 ## 5. Output Needed for Stage 07
 
-- Verified `effect_sizes.csv` (one independent comparison per `study_id`, with `effect`, `se`, `value_type`, `subgroup_setting`, `rob2_overall`, `conversion_applied`, `data_imputed`, `source_page_table`) and resolved `implied_sd_flags.csv`.
+- Verified `effect_sizes.csv` (one independent comparison per `study_id`, carrying all custom user subgroup columns alongside `effect`, `se`, `value_type`, `rob2_overall`, `conversion_applied`, `data_imputed`, `source_page_table`) and resolved `implied_sd_flags.csv`. (To display MD change vs. final subgroups per Handbook 10.5.2, run `R/04_subgroups_and_small_study.R --subgroup-col=value_type`.)

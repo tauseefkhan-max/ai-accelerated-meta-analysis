@@ -31,7 +31,7 @@ Input: [Paste draft PICO, eligibility rules, and planned analysis]
 
 Task:
 1. Check every PICO element for boundary ambiguities (population age/diagnosis, dose/duration, comparator types, outcome scale/timepoints, crossover/multi-arm/cluster handling).
-2. Check whether the analysis plan specifies: effect measure, change vs. final rule, missing-SD/r rule, REML+HKSJ, subgroups (max 3–4), sensitivity set, and GRADE MID thresholds with citations.
+2. Check whether the analysis plan specifies: effect measure, change vs. final rule, missing-SD/r rule, REML+HKSJ, a small prespecified set of subgroups (e.g., 2–4; workflow suggestion, no fixed Cochrane cap), sensitivity set, and GRADE MID/null thresholds with citations.
 3. Check whether the AI-use section declares: model roles, calibration set, stop rule, human verification gates, and any deviations from Cochrane baseline.
 4. For every gap or claim, quote the exact sentence from the draft or write "NOT SPECIFIED IN DRAFT". Do NOT invent literature MIDs, citations, or clinical facts.
 

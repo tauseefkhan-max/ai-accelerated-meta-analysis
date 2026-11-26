@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this workflow, scripts, or templates, please cite it using the metadata below."
 title: "AI Accelerated Meta-Analysis: A Cochrane-Aligned Workflow for Systematic Reviews of Randomised Trials"
 type: software
-version: 0.1.0
-date-released: 2026-11-21
+version: 1.0.0
+date-released: 2026-11-26
 authors:
   - family-names: Khan
     given-names: Tauseef

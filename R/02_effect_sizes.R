@@ -1,7 +1,8 @@
 # ==============================================================================
-# Stage 02 — Effect Sizes, Conversions, and Implied-SD Screen
+# R/02 (Workflow Stage 06) — Effect Sizes, Conversions, and Implied-SD Screen
 # Implements Cochrane Handbook Ch. 6 (6.5.2.x) and Ch. 23 (23.1-23.3).
 # Flags suspicious SDs without ever modifying extracted values silently.
+# Usage: Rscript R/02_effect_sizes.R [--input-dir=DIR] [--output-dir=DIR] [--sm=MD|SMD]
 # Licence: MIT (see LICENSE)
 # ==============================================================================
 
@@ -34,7 +35,13 @@ run_02_effect_sizes <- function(input_dir = file.path("example", "input"),
 }
 
 if (sys.nframe() == 0L) {
-  es <- run_02_effect_sizes()
+  cli <- parse_cli_args()
+  es <- run_02_effect_sizes(
+    input_dir = if (!is.null(cli$input_dir)) cli$input_dir else file.path("example", "input"),
+    output_dir = if (!is.null(cli$output_dir)) cli$output_dir else file.path("example", "output"),
+    effect_measure = if (!is.null(cli$sm)) cli$sm else "MD",
+    protocol_r_within = if (!is.null(cli$r_within)) as.numeric(cli$r_within) else NA_real_
+  )
   n_flag <- sum(es$sd_screen_flag != "ok")
-  message(sprintf("Stage 02 done: %d independent trials prepared; %d SD screen flag(s).", nrow(es), n_flag))
+  message(sprintf("R/02 (Workflow Stage 06) done: %d independent trials prepared; %d SD screen flag(s).", nrow(es), n_flag))
 }

@@ -1,7 +1,8 @@
 # ==============================================================================
-# Stage 06 — Summary of Findings (SoF) Table (Core GRADE 2025 + Handbook Ch. 14-15)
+# R/06 (Workflow Stage 08) — Summary of Findings Table (Core GRADE 2025)
 # Combines scripted meta-analysis outputs with human-completed GRADE ratings.
-# Generates Table 15.6.b informative statements.
+# Generates Table 15.6.b informative statements (one outcome per call in v1).
+# Usage: Rscript R/06_sof_table.R [--input-dir=DIR] [--output-dir=DIR]
 # Licence: MIT (see LICENSE)
 # ==============================================================================
 
@@ -22,8 +23,10 @@ run_06_sof_table <- function(input_dir = file.path("example", "input"),
   sof_df <- build_sof_table(grade_df, primary_row, total_participants = total_n)
   utils::write.csv(sof_df, file.path(output_dir, "sof_table.csv"), row.names = FALSE)
 
+  is_syn <- is_synthetic_df(es_df) || is_synthetic_df(grade_df)
+  heading <- if (is_syn) "# Summary of Findings (SYNTHETIC Example)" else "# Summary of Findings"
   md_lines <- c(
-    "# Summary of Findings (SYNTHETIC Example)",
+    heading,
     "",
     "| Outcome | Participants (Studies) | Pooled Effect (95% CI) | 95% Prediction Interval | Prespecified MID | Certainty (GRADE) | Plain-Language Statement (Handbook Table 15.6.b) |",
     "|---|---|---|---|---|---|---|",
@@ -34,16 +37,21 @@ run_06_sof_table <- function(input_dir = file.path("example", "input"),
       sof_df$plain_language_statement
     ),
     "",
-    paste0("**Footnotes:** ", sof_df$footnotes),
-    "",
-    "*Note: All inputs and outputs above are SYNTHETIC demonstration data.*"
+    paste0("**Footnotes:** ", sof_df$footnotes)
   )
+  if (is_syn) {
+    md_lines <- c(md_lines, "", "*Note: All inputs and outputs above are SYNTHETIC demonstration data.*")
+  }
   writeLines(md_lines, file.path(output_dir, "sof_table.md"))
 
   invisible(sof_df)
 }
 
 if (sys.nframe() == 0L) {
-  sof <- run_06_sof_table()
-  message(sprintf("Stage 06 done: SoF table written (GRADE certainty: %s).", sof$certainty_grade[1L]))
+  cli <- parse_cli_args()
+  sof <- run_06_sof_table(
+    input_dir = if (!is.null(cli$input_dir)) cli$input_dir else file.path("example", "input"),
+    output_dir = if (!is.null(cli$output_dir)) cli$output_dir else file.path("example", "output")
+  )
+  message(sprintf("R/06 (Workflow Stage 08) done: SoF table written (GRADE certainty: %s).", sof$certainty_grade[1L]))
 }

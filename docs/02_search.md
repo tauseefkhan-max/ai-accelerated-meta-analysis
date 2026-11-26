@@ -54,7 +54,7 @@ Task: Check Boolean logic, nesting/parentheses, truncation, spelling variants (U
 1. **Thesaurus verification:** Verify every MeSH and Emtree heading directly in the live database interface (delete or convert unverified headings to free text).
 2. **Seed-article test:** Run the strategy live and confirm all known eligible seed RCTs are retrieved; if any seed trial is missed, revise and log why.
 3. **PRESS sign-off:** Have a medical librarian or second experienced reviewer complete the PRESS checklist before final execution.
-4. **Export integrity:** Export full RIS/NBIB/CSV files from every database and register with run dates, exact strings, and hit counts logged per PRISMA-S.
+4. **Export integrity:** Export full `.ris` files from every database (convert PubMed `.nbib` to `.ris` first; `R/01_deduplicate.R` reads `*.ris` plus `search_registers.csv` formatted per `templates/search_registers.csv`) with run dates, exact strings, and hit counts logged per PRISMA-S.
 
 ---
 

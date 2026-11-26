@@ -19,7 +19,7 @@ GRADE ratings determine how findings are communicated to clinicians and patients
 ## 2. What the AI May Do
 
 - **Aligned with Cochrane:** AI drafts an organised **GRADE Evidence Dossier** compiling R outputs (`meta_summary.csv`, `rob2_ratings.csv`, `subgroup_summary.csv`, `small_study_check.csv`, ROB-ME notes) alongside each domain's guiding questions, and formats candidate footnotes once humans supply the ratings.
-- **Strictly prohibited:** AI never selects MIDs, never assigns final domain downgrades or certainty levels, and never invents OIS sample sizes. Humans enter final scores into `grade_ratings.csv`, and `R/06_sof_table.R` generates `sof_table.csv` and `sof_table.md` with Table 15.6.b wording.
+- **Strictly prohibited:** AI never selects MIDs, never assigns final domain downgrades or certainty levels, and never invents OIS sample sizes. Humans enter final scores into `grade_ratings.csv` (formatted per `templates/grade_ratings.csv`), and `R/06_sof_table.R` generates `sof_table.csv` and `sof_table.md` with Table 15.6.b wording (one outcome per call in v1; run once per outcome folder and combine rows for multi-outcome SoF tables).
 
 ---
 

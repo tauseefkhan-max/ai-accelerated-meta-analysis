@@ -1,8 +1,10 @@
 # ==============================================================================
-# Stage 03 — Primary Meta-Analysis, Forest Plot, and Prespecified Sensitivity
+# R/03 (Workflow Stage 07) — Primary Meta-Analysis, Forest Plot & Sensitivity
 # Primary: Random-effects REML + HKSJ (adhoc.hakn.ci = "ci") + 95% PI (k >= 5).
 # Sensitivity: Wald CI, DL tau^2, common effect (k <= 3), excl. High RoB,
 # excl. imputed data. Never clips confidence or prediction intervals.
+# Usage: Rscript R/03_meta_analysis.R [--output-dir=DIR] [--sm=MD|SMD]
+#        [--outcome="Outcome (units)"] [--label-left="..."] [--label-right="..."]
 # Licence: MIT (see LICENSE)
 # ==============================================================================
 
@@ -12,10 +14,21 @@ if (!exists("fit_meta_primary", mode = "function")) {
 
 run_03_meta_analysis <- function(output_dir = file.path("example", "output"),
                                  sm = "MD",
-                                 outcome_label = "Continuous Biomarker Y (units)") {
+                                 outcome_label = NULL,
+                                 label_left = NULL,
+                                 label_right = "Favours Control") {
   es_path <- file.path(output_dir, "effect_sizes.csv")
   if (!file.exists(es_path)) stop("Run R/02_effect_sizes.R first; missing: ", es_path)
   es_df <- utils::read.csv(es_path, stringsAsFactors = FALSE)
+
+  is_syn <- is_synthetic_df(es_df)
+  if (is.null(outcome_label)) {
+    outcome_label <- if (is_syn) "Continuous Biomarker Y (units)" else "Outcome"
+  }
+  if (is.null(label_left)) {
+    label_left <- if (is_syn) "Favours Intervention X" else "Favours Intervention"
+  }
+  xlab_txt <- paste0(sm, " — ", outcome_label, if (is_syn) " (SYNTHETIC)" else "")
 
   m_primary <- fit_meta_primary(es_df, sm = sm, method.predict = "HK")
   summary_df <- run_sensitivity_suite(es_df, m_primary, sm = sm)
@@ -48,9 +61,9 @@ run_03_meta_analysis <- function(output_dir = file.path("example", "output"),
       leftlabs = c("Study", "Measure", "RoB 2", sm, "95% CI"),
       rightcols = c("w.random"),
       rightlabs = c("Weight"),
-      label.left = "Favours Intervention X",
-      label.right = "Favours Control",
-      xlab = paste0(sm, " — ", outcome_label, " (SYNTHETIC)")
+      label.left = label_left,
+      label.right = label_right,
+      xlab = xlab_txt
     )
   }
 
@@ -66,10 +79,17 @@ run_03_meta_analysis <- function(output_dir = file.path("example", "output"),
 }
 
 if (sys.nframe() == 0L) {
-  res <- run_03_meta_analysis()
+  cli <- parse_cli_args()
+  res <- run_03_meta_analysis(
+    output_dir = if (!is.null(cli$output_dir)) cli$output_dir else file.path("example", "output"),
+    sm = if (!is.null(cli$sm)) cli$sm else "MD",
+    outcome_label = cli$outcome,
+    label_left = cli$label_left,
+    label_right = if (!is.null(cli$label_right)) cli$label_right else "Favours Control"
+  )
   p <- res$summary[1L, ]
   message(sprintf(
-    "Stage 03 done: k = %d, REML+HKSJ %s = %.2f (95%% CI %.2f to %.2f), tau2 = %.3f, I2 = %.1f%%.",
+    "R/03 (Workflow Stage 07) done: k = %d, REML+HKSJ %s = %.2f (95%% CI %.2f to %.2f), tau2 = %.3f, I2 = %.1f%%.",
     p$k, res$model$sm, p$estimate, p$ci_low, p$ci_high, p$tau2, p$i2_pct
   ))
 }

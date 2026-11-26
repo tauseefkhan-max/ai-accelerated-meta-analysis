@@ -18,7 +18,22 @@ test_that("R/02 reproduces Cochrane Handbook 6.5.2.3 worked example (SD from MD 
   expect_equal(dp$df, 45)
   expect_equal(round(dp$t_stat, 2), 2.78)
   expect_equal(round(dp$se_md, 2), 1.37)
-  expect_equal(dp$sd_within, dp$se_md / sqrt(1 / 25 + 1 / 22), tolerance = 1e-12)
+  # Handbook 6.5.2.3: md_ci95 wired cleanly into prepare_effect_sizes()
+  md_ci_row <- data.frame(
+    study_id = "CI01", study_label = "Test 2025", arm_id = "main", design = "parallel",
+    value_type = "change", reported_type = "md_ci95", subgroup_setting = "Outpatient",
+    rob2_overall = "Low", n_e = 30, mean_e = NA_real_, sd_e = NA_real_, se_e = NA_real_,
+    ci_low_e = NA_real_, ci_high_e = NA_real_, n_c = 30, mean_c = NA_real_, sd_c = NA_real_,
+    se_c = NA_real_, ci_low_c = NA_real_, ci_high_c = NA_real_, md_reported = -2.5,
+    p_value_reported = NA_real_, md_ci_low = -4.0, md_ci_high = -1.0,
+    sd_diff_crossover = NA_real_, r_within_protocol = NA_real_, data_imputed = FALSE,
+    source_page_table = "Table 2", data_status = "REAL", stringsAsFactors = FALSE
+  )
+  es_ci <- prepare_effect_sizes(md_ci_row, effect_measure = "MD")
+  expected_dci <- sd_from_diff_ci(-4.0, -1.0, 30, 30, level = 0.95)
+  expect_equal(es_ci$effect, -2.5, tolerance = 1e-12)
+  expect_equal(es_ci$se, expected_dci$se_md, tolerance = 1e-12)
+  expect_equal(es_ci$conversion_applied, "sd_from_diff_ci_6.5.2.3")
 })
 
 test_that("R/02 reproduces Cochrane Handbook 6.5.2.10 Table 6.5.a (combining arms)", {

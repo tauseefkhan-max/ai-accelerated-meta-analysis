@@ -61,11 +61,11 @@ Output: Discrepancy & quote-audit table + human sign-off checklist.
 
 ---
 
-## 4. Human Gate (Mandatory Before Stage 07)
+## 4. Human Gate (Mandatory Before Stage 06)
 
 1. **Quote audit:** Verify every quote underpinning a `Low` or `High` rating against the PDF; reject any assumption not explicitly printed (e.g., "randomised" alone does not establish allocation concealment in D1.2).
 2. **Protocol/registry check (D5):** Confirm D5 was checked against ClinicalTrials.gov / WHO ICTRP / published protocol where available.
-3. **Final ownership:** Human reviewer enters final domain and overall ratings in `rob2_ratings.csv` and syncs `rob2_overall` into `extraction_trials.csv` (which feeds the exclude-high-RoB sensitivity analysis in `R/03_meta_analysis.R`).
+3. **Final ownership:** Human reviewer enters final domain and overall ratings in `rob2_ratings.csv` (using `templates/rob2_ratings.csv`) and syncs `rob2_overall` (`Low`, `Some concerns`, `High`) into `extraction_trials.csv` **before** running `R/02_effect_sizes.R` (which carries `rob2_overall` into `effect_sizes.csv` for Stage 07 sensitivity analysis).
 4. **Log metrics:** Record calibration agreement, model discrepancy rate, and human override rate in `templates/ai_use_and_decisions_log.md`.
 
 ---

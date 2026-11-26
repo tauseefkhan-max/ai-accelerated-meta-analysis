@@ -4,6 +4,35 @@
 # Licence: MIT (see LICENSE)
 # ==============================================================================
 
+# --- 0. Minimal Zero-Dependency CLI Argument Parser ---------------------------
+
+parse_cli_args <- function(args = commandArgs(trailingOnly = TRUE)) {
+  out <- list()
+  pos <- character(0)
+  for (a in args) {
+    if (startsWith(a, "--")) {
+      body <- substring(a, 3L)
+      if (grepl("=", body, fixed = TRUE)) {
+        key <- sub("=.*$", "", body)
+        val <- sub("^[^=]*=", "", body)
+        out[[gsub("-", "_", key)]] <- val
+      } else {
+        out[[gsub("-", "_", body)]] <- TRUE
+      }
+    } else {
+      pos <- c(pos, a)
+    }
+  }
+  if (length(pos) >= 1L && is.null(out$input_dir)) out$input_dir <- pos[1L]
+  if (length(pos) >= 2L && is.null(out$output_dir)) out$output_dir <- pos[2L]
+  out
+}
+
+is_synthetic_df <- function(df) {
+  is.data.frame(df) && "data_status" %in% names(df) &&
+    any(toupper(as.character(df$data_status)) == "SYNTHETIC", na.rm = TRUE)
+}
+
 # --- 1. Search Export Parsing & Deduplication (Handbook Ch. 4) ----------------
 
 parse_ris_file <- function(path, source_name = NULL) {
@@ -12,22 +41,32 @@ parse_ris_file <- function(path, source_name = NULL) {
     source_name <- tools::file_path_sans_ext(basename(path))
   }
   records <- list()
-  cur <- list(record_id = "", title = "", first_author = "", year = NA_integer_,
-              journal = "", doi = "")
+  cur <- list(record_id = "", accession_id = "", title = "", first_author = "",
+              year = NA_integer_, journal = "", doi = "", abstract = "")
   in_rec <- FALSE
+  rec_idx <- 0L
 
   for (ln in lines) {
     if (grepl("^TY\\s+-", ln)) {
       in_rec <- TRUE
-      cur <- list(record_id = "", title = "", first_author = "", year = NA_integer_,
-                  journal = "", doi = "")
+      cur <- list(record_id = "", accession_id = "", title = "", first_author = "",
+                  year = NA_integer_, journal = "", doi = "", abstract = "")
     } else if (grepl("^ER\\s+-", ln) && in_rec) {
+      rec_idx <- rec_idx + 1L
+      if (!nzchar(cur$record_id)) {
+        cur$record_id <- if (nzchar(cur$accession_id)) {
+          cur$accession_id
+        } else {
+          sprintf("%s_%04d", source_name, rec_idx)
+        }
+      }
       records[[length(records) + 1L]] <- cur
       in_rec <- FALSE
     } else if (in_rec && grepl("^[A-Z0-9]{2}\\s+-\\s*", ln)) {
       tag <- substr(ln, 1L, 2L)
       val <- trimws(sub("^[A-Z0-9]{2}\\s+-\\s*", "", ln))
       if (tag == "ID" && !nzchar(cur$record_id)) cur$record_id <- val
+      if (tag == "AN" && !nzchar(cur$accession_id)) cur$accession_id <- val
       if (tag %in% c("TI", "T1") && !nzchar(cur$title)) cur$title <- val
       if (tag %in% c("AU", "A1") && !nzchar(cur$first_author)) cur$first_author <- val
       if (tag %in% c("PY", "Y1") && is.na(cur$year)) {
@@ -36,6 +75,9 @@ parse_ris_file <- function(path, source_name = NULL) {
       }
       if (tag %in% c("JO", "JF", "T2") && !nzchar(cur$journal)) cur$journal <- val
       if (tag == "DO" && !nzchar(cur$doi)) cur$doi <- val
+      if (tag %in% c("AB", "N2") && nzchar(val)) {
+        cur$abstract <- if (nzchar(cur$abstract)) paste(cur$abstract, val) else val
+      }
     }
   }
 
@@ -43,7 +85,8 @@ parse_ris_file <- function(path, source_name = NULL) {
     return(data.frame(
       record_id = character(0), source = character(0), source_type = character(0),
       title = character(0), first_author = character(0), year = integer(0),
-      journal = character(0), doi = character(0), stringsAsFactors = FALSE
+      journal = character(0), doi = character(0), abstract = character(0),
+      stringsAsFactors = FALSE
     ))
   }
 
@@ -56,6 +99,7 @@ parse_ris_file <- function(path, source_name = NULL) {
     year = vapply(records, `[[`, integer(1), "year"),
     journal = vapply(records, `[[`, character(1), "journal"),
     doi = vapply(records, `[[`, character(1), "doi"),
+    abstract = vapply(records, `[[`, character(1), "abstract"),
     stringsAsFactors = FALSE
   )
 }
@@ -414,12 +458,21 @@ prepare_effect_sizes <- function(trials_df, effect_measure = c("MD", "SMD"),
         sd_e_out <- dp$sd_within
         sd_c_out <- dp$sd_within
         conv_note <- "sd_from_diff_p_6.5.2.3"
+      } else if (rtype == "md_ci95") {
+        if (!all(c("md_ci_low", "md_ci_high") %in% names(row))) {
+          stop("reported_type 'md_ci95' requires columns 'md_ci_low' and 'md_ci_high' (study ", sid, ").")
+        }
+        dci <- sd_from_diff_ci(row$md_ci_low, row$md_ci_high, row$n_e, row$n_c, level = 0.95)
+        sd_e_out <- dci$sd_within
+        sd_c_out <- dci$sd_within
+        conv_note <- "sd_from_diff_ci_6.5.2.3"
       } else if (rtype != "mean_sd") {
-        stop("Unsupported reported_type '", row$reported_type, "' for study ", sid, ".")
+        stop("Unsupported reported_type '", row$reported_type, "' for study ", sid,
+             ". Supported: mean_sd, mean_se, mean_ci95, md_p, md_ci95, crossover_sddiff.")
       }
 
       if (effect_measure == "MD") {
-        est <- if (!is.na(row$md_reported) && rtype == "md_p") row$md_reported else (row$mean_e - row$mean_c)
+        est <- if (!is.na(row$md_reported) && rtype %in% c("md_p", "md_ci95")) row$md_reported else (row$mean_e - row$mean_c)
         se_est <- sqrt(sd_e_out^2 / row$n_e + sd_c_out^2 / row$n_c)
       } else {
         # Hedges' g (unbiased SMD, exact J factor via lgamma matching meta::metacont)
@@ -734,7 +787,7 @@ isTRUE_vec <- function(x) {
   !is.na(x) & as.logical(x)
 }
 
-make_prisma_flow_plot <- function(counts_df) {
+make_prisma_flow_plot <- function(counts_df, title = "PRISMA 2020 Flow Diagram") {
   get_c <- function(label) counts_df$count[counts_df$stage == label][1L]
   ft_detail <- counts_df$detail[counts_df$stage == "Reports excluded at full text"][1L]
   ft_wrapped <- paste(strwrap(ft_detail, width = 34), collapse = "\n")
@@ -789,7 +842,7 @@ make_prisma_flow_plot <- function(counts_df) {
       colour = "#334155", linewidth = 0.5
     ) +
     ggplot2::coord_cartesian(xlim = c(-1.5, 4.7), ylim = c(0.4, 5.6)) +
-    ggplot2::labs(title = "PRISMA 2020 Flow Diagram (SYNTHETIC Example)") +
+    ggplot2::labs(title = title) +
     ggplot2::theme_void(base_size = 11) +
     ggplot2::theme(
       plot.title = ggplot2::element_text(hjust = 0.5, face = "bold", margin = ggplot2::margin(b = 10)),

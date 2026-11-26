@@ -28,6 +28,17 @@ Rscript tests/testthat.R
 - **Subgroup & small-study checks:** Outpatient ($k = 6$, MD **−2.55**) vs. Inpatient ($k = 6$, MD **−2.31**), test for subgroup differences $P =$ **0.745**; contour-enhanced funnel plot and Egger's test for MD ($k = 12$, $P =$ **0.165**).
 - **Summary of Findings (`example/output/sof_table.md`):** **Moderate** certainty (rated down 1 for imprecision against the illustrative prespecified MID of **−2.00** units; Handbook Table 15.6.b statement).
 
+### Running on Your Own Review (Real Data)
+
+Place your `.ris` exports and filled CSVs (from `templates/`) in a separate folder (e.g., `my_review/input/`) — never inside `example/input/`, which default `Rscript run_all.R` regenerates — and pass explicit paths:
+
+```bash
+Rscript run_all.R --input-dir=my_review/input --output-dir=my_review/output \
+  --outcome="Outcome Name (units)" --sm=MD --label-left="Favours Intervention"
+```
+
+Every modular script (`R/01_deduplicate.R`–`R/06_sof_table.R`) accepts the same `--input-dir` / `--output-dir` flags and automatically omits `(SYNTHETIC)` plot/table labels when `data_status != "SYNTHETIC"`.
+
 ## Workflow Stages
 
 | Stage | Guide | Script / Template | Human Gate |

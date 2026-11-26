@@ -1,7 +1,9 @@
 # ==============================================================================
-# Stage 04 — Prespecified Subgroups & Small-Study Effects (Handbook 10.11, 13.3)
+# R/04 (Workflow Stage 07) — Prespecified Subgroups & Small-Study Effects
 # Formal test for subgroup differences; contour-enhanced funnel plot at k >= 10;
 # Egger test for MD only (plot-only for SMD/RR per Handbook 13.3.4.4).
+# Usage: Rscript R/04_subgroups_and_small_study.R [--output-dir=DIR]
+#        [--subgroup-col=COL] [--subgroup-label="..."] [--sm=MD|SMD]
 # Licence: MIT (see LICENSE)
 # ==============================================================================
 
@@ -12,7 +14,9 @@ if (!exists("run_subgroup_analysis", mode = "function")) {
 run_04_subgroups_and_small_study <- function(output_dir = file.path("example", "output"),
                                              subgroup_col = "subgroup_setting",
                                              subgroup_label = "Clinical Setting",
-                                             effect_measure = "MD") {
+                                             effect_measure = "MD",
+                                             label_left = NULL,
+                                             label_right = "Favours Control") {
   es_path <- file.path(output_dir, "effect_sizes.csv")
   m_path <- file.path(output_dir, "meta_primary.rds")
   if (!file.exists(es_path) || !file.exists(m_path)) {
@@ -21,6 +25,12 @@ run_04_subgroups_and_small_study <- function(output_dir = file.path("example", "
 
   es_df <- utils::read.csv(es_path, stringsAsFactors = FALSE)
   m_primary <- readRDS(m_path)
+
+  is_syn <- is_synthetic_df(es_df)
+  if (is.null(label_left)) {
+    label_left <- if (is_syn) "Favours Intervention X" else "Favours Intervention"
+  }
+  syn_tag <- if (is_syn) " (SYNTHETIC)" else ""
 
   # 1. Prespecified subgroup analysis
   sg <- run_subgroup_analysis(m_primary, es_df[[subgroup_col]], subgroup_name = subgroup_label)
@@ -39,8 +49,12 @@ run_04_subgroups_and_small_study <- function(output_dir = file.path("example", "
       print.tau2 = TRUE,
       print.I2 = TRUE,
       print.subgroup.labels = TRUE,
-      label.left = "Favours Intervention X",
-      label.right = "Favours Control"
+      leftcols = c("studlab", "effect", "ci"),
+      leftlabs = c("Study", effect_measure, "95% CI"),
+      rightcols = c("w.random"),
+      rightlabs = c("Weight"),
+      label.left = label_left,
+      label.right = label_right
     )
   }
 
@@ -74,7 +88,7 @@ run_04_subgroups_and_small_study <- function(output_dir = file.path("example", "
         contour = c(0.90, 0.95, 0.99),
         col.contour = c("#CBD5E1", "#E2E8F0", "#F1F5F9"),
         studlab = FALSE,
-        xlab = paste0(effect_measure, " (SYNTHETIC)")
+        xlab = paste0(effect_measure, syn_tag)
       )
       graphics::legend(
         "topright",
@@ -82,7 +96,7 @@ run_04_subgroups_and_small_study <- function(output_dir = file.path("example", "
         fill = c("#F1F5F9", "#E2E8F0", "#CBD5E1", "white"),
         bty = "n", cex = 0.85
       )
-      graphics::title("Contour-Enhanced Funnel Plot (SYNTHETIC)")
+      graphics::title(paste0("Contour-Enhanced Funnel Plot", syn_tag))
     }
 
     grDevices::png(file.path(output_dir, "funnel_plot.png"), width = 7.5, height = 6, units = "in", res = 300)
@@ -98,9 +112,17 @@ run_04_subgroups_and_small_study <- function(output_dir = file.path("example", "
 }
 
 if (sys.nframe() == 0L) {
-  res <- run_04_subgroups_and_small_study()
+  cli <- parse_cli_args()
+  res <- run_04_subgroups_and_small_study(
+    output_dir = if (!is.null(cli$output_dir)) cli$output_dir else file.path("example", "output"),
+    subgroup_col = if (!is.null(cli$subgroup_col)) cli$subgroup_col else "subgroup_setting",
+    subgroup_label = if (!is.null(cli$subgroup_label)) cli$subgroup_label else "Clinical Setting",
+    effect_measure = if (!is.null(cli$sm)) cli$sm else "MD",
+    label_left = cli$label_left,
+    label_right = if (!is.null(cli$label_right)) cli$label_right else "Favours Control"
+  )
   message(sprintf(
-    "Stage 04 done: subgroup Q-between P = %.3f; small-study test = %s (P = %s).",
+    "R/04 (Workflow Stage 07) done: subgroup Q-between P = %.3f; small-study test = %s (P = %s).",
     res$subgroup$summary$p_interaction[1L],
     res$small_study$test_name,
     ifelse(is.na(res$small_study$p_value), "NA", sprintf("%.3f", res$small_study$p_value))

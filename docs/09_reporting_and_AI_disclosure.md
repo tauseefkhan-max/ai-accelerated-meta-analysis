@@ -50,8 +50,8 @@ Task: Verify every flagged mismatch against the actual CSVs and manuscript text.
 
 ## 4. Human Gate (Mandatory Before Submission)
 
-1. Run `Rscript R/05_prisma_flow.R` and confirm zero arithmetic or study-ID errors; verify `prisma_flow.png` matches `prisma_counts.csv` and the Results text.
-2. Run the full reproducible check (`Rscript run_all.R && Rscript tests/testthat.R`) on a clean working tree and confirm exit 0 and all tests pass.
+1. Run `Rscript R/05_prisma_flow.R --input-dir=<in> --output-dir=<out>` and confirm zero arithmetic or study-ID errors; verify `prisma_flow.png` matches `prisma_counts.csv` and the Results text.
+2. Run the full reproducible check (`Rscript run_all.R --input-dir=<in> --output-dir=<out>` on your review folder, plus `Rscript tests/testthat.R`) and confirm exit 0 and all tests pass.
 3. Paste the completed **"Disclosure of AI use"** statement from `templates/ai_use_and_decisions_log.md` into the manuscript Methods/Disclosure section and verify every bracketed field is replaced with exact logged versions, dates, and calibration rates.
 4. Archive locked protocol, PRISMA-S strings, prompts, AI-use log, de-identified extraction/RoB/GRADE CSVs, and R scripts + `renv.lock` in an open repository (Zenodo DOI optional).
 

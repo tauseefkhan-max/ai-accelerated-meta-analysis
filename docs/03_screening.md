@@ -62,7 +62,7 @@ Return JSON: {"record_id": "...", "arbiter_decision": "include"|"exclude"|"ESCAL
 
 ## 4. Human Gate (Mandatory Before Stage 04)
 
-1. Run `Rscript R/01_deduplicate.R`; inspect and resolve every row in `possible_duplicates_to_check.csv`.
+1. Run `Rscript R/01_deduplicate.R --input-dir=<in> --output-dir=<out>`; inspect and resolve every row in `possible_duplicates_to_check.csv`. (`parse_ris_file()` reads `ID`, falls back to `AN` or auto-generated IDs, and preserves `AB`/`N2` abstracts.)
 2. Record calibration recall/precision and inter-model disagreement rate in `templates/ai_use_and_decisions_log.md`. Confirm the stop rule passed before accepting any unanimous AI T/A exclusions.
 3. Audit a random **5–10%** sample of unanimous AI title/abstract exclusions; if any eligible trial was missed, revert to human review.
 4. Manually verify **100% of full-text exclusions**, **100% of `ESCALATE_TO_HUMAN` / arbitrated records**, and a **10–20% sample of unanimous full-text includes**.
@@ -71,5 +71,5 @@ Return JSON: {"record_id": "...", "arbiter_decision": "include"|"exclude"|"ESCAL
 
 ## 5. Output Needed for Stage 04
 
-- `records_for_screening.csv` (from `R/01_deduplicate.R`) and completed `screening_decisions.csv` tracing **every** deduplicated `record_id` to `title_abstract_decision`, `full_text_retrieved`, `full_text_decision`, `exclusion_reason`, and unique `study_id` for included trials.
+- `records_for_screening.csv` (from `R/01_deduplicate.R`, which already carries both the 2 + 1 audit columns and the PRISMA decision columns): copy it to `<input_dir>/screening_decisions.csv` (or start from `templates/screening_decisions.csv`) and complete `title_abstract_decision` (`include`/`exclude`), `full_text_retrieved` (`TRUE`/`FALSE`), `full_text_decision` (`include`/`exclude`), `exclusion_reason`, and unique `study_id` for every included trial.
 - PDFs of all included trials (and any companion protocol/registry records) ready for extraction.

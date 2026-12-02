@@ -3,10 +3,12 @@ message: "If you use this workflow, scripts, or templates, please cite it using 
 title: "AI Accelerated Meta-Analysis: A Cochrane-Aligned Workflow for Systematic Reviews of Randomised Trials"
 type: software
 version: 1.0.0
-date-released: 2026-11-26
+date-released: 2026-12-02
 authors:
   - family-names: Khan
-    given-names: Tauseef
+    given-names: Tauseef A.
+    orcid: "https://orcid.org/0000-0002-3713-2248"
+    affiliation: "University of Toronto"
 license:
   - MIT
   - CC-BY-4.0
